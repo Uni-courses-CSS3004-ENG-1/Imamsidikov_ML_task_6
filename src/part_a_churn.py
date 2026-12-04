@@ -47,7 +47,7 @@ def models():
     return {
         "logreg": make_pipeline(pre_lin, LogisticRegression(max_iter=2000, C=1.0)),
         "hgb": make_pipeline(pre_tree, HistGradientBoostingClassifier(
-            learning_rate=0.05, max_iter=200, max_depth=3, random_state=0)),
+            learning_rate=0.05, max_iter=150, max_depth=2, random_state=0)),
     }
 
 
