@@ -2,6 +2,8 @@
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_predict
 from sklearn.metrics import silhouette_score
 from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler
@@ -45,5 +47,30 @@ if __name__ == "__main__":
     u["segment"] = km.labels_
     print(u.groupby("segment")[FEATS].median())
     print(u.segment.value_counts().sort_index())
+
+    # --- suspicious records -------------------------------------------------
+    # The bill (monthly_spend_tg) should follow from usage inside each type.
+    # Predict it out-of-fold from usage + segment and rank by |residual|.
+    usage = ["data_gb", "voice_min", "roaming_days", "topups_per_month"]
+    Z = pd.concat([u[usage], pd.get_dummies(u.segment, prefix="seg").astype(float)], axis=1)
+    u["spend_pred"] = cross_val_predict(LinearRegression(), Z, u.monthly_spend_tg, cv=10)
+    u["resid"] = u.monthly_spend_tg - u.spend_pred
+    u["z"] = (u.resid / u.resid.std()).abs()
+    ranked = u.sort_values("z", ascending=False)
+    print(ranked[FEATS + ["segment", "spend_pred", "resid"]].head(42).round(0).to_string())
+    print("|residual| of #40 and #41:", ranked.resid.abs().iloc[39].round(), ranked.resid.abs().iloc[40].round())
+    flagged = ranked.head(40)
+    flagged[["customer_id"]].to_csv("unusual.csv", index=False)
+    print("wrote unusual.csv")
+
+    # A wrong bill can pull a record into the wrong group: re-assign the 40
+    # flagged customers using their predicted (plausible) spend instead.
+    fixed = u.copy()
+    fixed["monthly_spend_tg"] = fixed["monthly_spend_tg"].astype(float)
+    idx = flagged.index
+    fixed.loc[idx, "monthly_spend_tg"] = fixed.loc[idx, "spend_pred"].clip(lower=0)
+    new = km.predict(scaler.transform(np.log1p(fixed[FEATS])))
+    print("segments changed after fixing bills:", int((new != u.segment).sum()))
+    u["segment"] = new
     u[["customer_id", "segment"]].to_csv("segments.csv", index=False)
     print("wrote segments.csv")
