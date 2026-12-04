@@ -73,3 +73,10 @@ if __name__ == "__main__":
     pre = leak.steps[0][1]
     pre.transformers[1] = ("num", "passthrough", NUM + LEAKY)
     print("with leaky column (NOT used): %.3f" % cv_score(leak, tr[CAT + NUM + LEAKY], y)[0])
+
+    # final model: boosting on all training rows, scores for the 4,000 test customers
+    final = models()["hgb"].fit(X, y)
+    out = pd.DataFrame({"customer_id": te.customer_id,
+                        "score": final.predict_proba(te[CAT + NUM])[:, 1].round(6)})
+    out.to_csv("churn_scores.csv", index=False)
+    print("wrote churn_scores.csv", out.shape)
