@@ -62,6 +62,8 @@ if __name__ == "__main__":
     print("|residual| of #40 and #41:", ranked.resid.abs().iloc[39].round(), ranked.resid.abs().iloc[40].round())
     flagged = ranked.head(40)
     flagged[["customer_id"]].to_csv("unusual.csv", index=False)
+    gap = ranked.resid.abs()
+    assert gap.iloc[39] > 2 * gap.iloc[40], "no clear gap after 40 records - check the method"
     print("wrote unusual.csv")
 
     # A wrong bill can pull a record into the wrong group: re-assign the 40
