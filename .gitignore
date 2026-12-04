@@ -4,3 +4,6 @@
 __pycache__/
 .ruff_cache/
 answer_key/
+
+# my local report notes (not submitted)
+REPORT_DRAFT.md
