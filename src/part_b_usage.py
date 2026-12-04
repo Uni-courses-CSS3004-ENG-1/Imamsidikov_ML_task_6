@@ -9,7 +9,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.mixture import GaussianMixture
 from sklearn.preprocessing import StandardScaler
 
-DATA = "data/variant_0/"
+DATA = "data/variant_2/"
 # account_number is a billing identifier, not behaviour -> never clustered on.
 FEATS = ["monthly_spend_tg", "data_gb", "voice_min", "roaming_days", "topups_per_month"]
 

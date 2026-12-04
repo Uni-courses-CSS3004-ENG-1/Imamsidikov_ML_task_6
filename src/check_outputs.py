@@ -1,7 +1,7 @@
 """Check that the four submission files follow the required format."""
 import pandas as pd
 
-D = "data/variant_0/"
+D = "data/variant_2/"
 
 
 def check():

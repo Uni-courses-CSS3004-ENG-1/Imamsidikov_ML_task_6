@@ -10,7 +10,7 @@ from sklearn.metrics import classification_report, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
 
-DATA = "data/variant_0/"
+DATA = "data/variant_2/"
 # The helpdesk appends "Ref KZ-M2, desk M2". In train that desk code almost
 # equals the topic (operators route by desk), so a model learns the code
 # instead of the text - a shortcut that says nothing about a new ticket.
@@ -71,5 +71,7 @@ if __name__ == "__main__":
     out.to_csv("topics.csv", index=False)
     print("wrote topics.csv", out.shape, out.topic.value_counts().to_dict())
     # how often the test desk code agrees with my prediction (in train: ~98 %)
-    desk = te.text.str.extract(r"desk (\w+)")[0].map({"M2": "billing", "T9": "network", "K4": "device", "R7": "account"})
+    tr_desk = tr.text.str.extract(r"desk (\w+)")[0]
+    desk_topic = tr.groupby(tr_desk).topic.agg(lambda t: t.mode()[0])  # majority topic per desk in train
+    desk = te.text.str.extract(r"desk (\w+)")[0].map(desk_topic)
     print("test: prediction == desk-code topic in %.0f %% of tickets" % (100 * (desk == pred).mean()))

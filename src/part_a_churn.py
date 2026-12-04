@@ -9,7 +9,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-DATA = "data/variant_0/"
+DATA = "data/variant_2/"
 CAT = ["city", "plan", "contract"]
 NUM = ["age", "tenure_months", "monthly_fee_tg", "data_used_gb",
        "support_calls_90d", "late_payments_12m", "outages_90d"]
