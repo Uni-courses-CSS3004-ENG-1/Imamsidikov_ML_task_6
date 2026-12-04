@@ -61,6 +61,11 @@ if __name__ == "__main__":
     for i, topic in enumerate(clf.classes_):
         top = words[np.argsort(-clf.coef_[i])[:10]]
         print(f"{topic:8s}", ", ".join(top))
+    # for comparison: what a model trained on the raw text relies on
+    raw = make_model("logreg").fit(tr.text.str.lower(), tr.topic)
+    rw = np.array(raw.steps[0][1].get_feature_names_out())
+    for i, topic in enumerate(raw.steps[1][1].classes_):
+        print(f"raw-text {topic:8s}", ", ".join(rw[np.argsort(-raw.steps[1][1].coef_[i])[:5]]))
     pred = final.predict(te.text.map(clean))
     out = pd.DataFrame({"message_id": te.message_id, "topic": pred})
     out.to_csv("topics.csv", index=False)
