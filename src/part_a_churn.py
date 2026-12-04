@@ -4,7 +4,8 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -73,6 +74,12 @@ if __name__ == "__main__":
     pre = leak.steps[0][1]
     pre.transformers[1] = ("num", "passthrough", NUM + LEAKY)
     print("with leaky column (NOT used): %.3f" % cv_score(leak, tr[CAT + NUM + LEAKY], y)[0])
+
+    # which columns drive the model (permutation importance on a 25 % hold-out)
+    Xa, Xb, ya, yb = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+    imp = permutation_importance(models()["hgb"].fit(Xa, ya), Xb, yb, scoring="roc_auc",
+                                 n_repeats=10, random_state=0)
+    print(pd.Series(imp.importances_mean, index=X.columns).sort_values(ascending=False).round(4))
 
     # final model: boosting on all training rows, scores for the 4,000 test customers
     final = models()["hgb"].fit(X, y)
