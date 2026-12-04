@@ -74,3 +74,18 @@ if __name__ == "__main__":
     u["segment"] = new
     u[["customer_id", "segment"]].to_csv("segments.csv", index=False)
     print("wrote segments.csv")
+
+    # name each group by the usage column where its median is highest vs the others
+    med = u.groupby("segment")[FEATS].median()
+    names = {}
+    for seg, row in med.iterrows():
+        if row.roaming_days == med.roaming_days.max():
+            names[seg] = "travellers (roaming)"
+        elif row.monthly_spend_tg == med.monthly_spend_tg.min():
+            names[seg] = "light users (low spend)"
+        elif row.data_gb == med.data_gb.max():
+            names[seg] = "data-heavy"
+        elif row.voice_min == med.voice_min.max():
+            names[seg] = "voice callers"
+    print(med.assign(name=pd.Series(names), size=u.segment.value_counts()))
+    print("silhouette of final groups: %.3f" % silhouette_score(X, u.segment))
