@@ -38,11 +38,11 @@ git add . && git commit -m "Starter files"
 
 All data in this task is synthetic: it was generated for the exam and describes no real customer or company.
 
-## My solution (variant 0)
+## My solution (variant 2)
 
 | Part | Code | Output | Own CV estimate |
 |---|---|---|---|
-| A — churn | `src/part_a_churn.py` | `churn_scores.csv` | precision@10 % ≈ 0.53 |
+| A — churn | `src/part_a_churn.py` | `churn_scores.csv` | precision@10 % ≈ 0.54 |
 | B — types / suspicious records | `src/part_b_usage.py` | `segments.csv`, `unusual.csv` | 4 groups, silhouette 0.48 |
 | C — ticket topics | `src/part_c_messages.py` | `topics.csv` | macro-F1 ≈ 0.83 |
 
