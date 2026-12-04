@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
-from sklearn.metrics import f1_score
+from sklearn.metrics import classification_report, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
 
@@ -50,6 +50,8 @@ if __name__ == "__main__":
     X = tr.text.map(clean)
     for kind in ["logreg", "svm"]:
         print(kind, "macro-F1 = %.3f +/- %.3f" % cv_f1(make_model(kind), X, tr.topic))
+    oof = cross_val_predict(make_model(), X, tr.topic, cv=StratifiedKFold(5, shuffle=True, random_state=0))
+    print(classification_report(tr.topic, oof, digits=3))
     print("with ref line kept (NOT used): %.3f" % cv_f1(make_model(), tr.text, tr.topic)[0])
 
     # final model on all 1,600 cleaned tickets
