@@ -28,8 +28,8 @@ def clean(text):
 
 
 def make_model(kind="logreg"):
-    vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
-    clf = (LogisticRegression(C=5, max_iter=3000) if kind == "logreg"
+    vec = TfidfVectorizer(ngram_range=(1, 1), min_df=2, sublinear_tf=True)
+    clf = (LogisticRegression(C=20, max_iter=3000) if kind == "logreg"
            else LinearSVC(C=0.5))
     return make_pipeline(vec, clf)
 
@@ -51,3 +51,18 @@ if __name__ == "__main__":
     for kind in ["logreg", "svm"]:
         print(kind, "macro-F1 = %.3f +/- %.3f" % cv_f1(make_model(kind), X, tr.topic))
     print("with ref line kept (NOT used): %.3f" % cv_f1(make_model(), tr.text, tr.topic)[0])
+
+    # final model on all 1,600 cleaned tickets
+    final = make_model("logreg").fit(X, tr.topic)
+    vec, clf = final.steps[0][1], final.steps[1][1]
+    words = np.array(vec.get_feature_names_out())
+    for i, topic in enumerate(clf.classes_):
+        top = words[np.argsort(-clf.coef_[i])[:10]]
+        print(f"{topic:8s}", ", ".join(top))
+    pred = final.predict(te.text.map(clean))
+    out = pd.DataFrame({"message_id": te.message_id, "topic": pred})
+    out.to_csv("topics.csv", index=False)
+    print("wrote topics.csv", out.shape, out.topic.value_counts().to_dict())
+    # how often the test desk code agrees with my prediction (in train: ~98 %)
+    desk = te.text.str.extract(r"desk (\w+)")[0].map({"M2": "billing", "T9": "network", "K4": "device", "R7": "account"})
+    print("test: prediction == desk-code topic in %.0f %% of tickets" % (100 * (desk == pred).mean()))
