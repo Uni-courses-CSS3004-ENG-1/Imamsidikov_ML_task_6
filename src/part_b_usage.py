@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
+from sklearn.ensemble import IsolationForest
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import cross_val_predict
 from sklearn.metrics import silhouette_score
@@ -89,3 +90,9 @@ if __name__ == "__main__":
             names[seg] = "voice callers"
     print(med.assign(name=pd.Series(names), size=u.segment.value_counts()))
     print("silhouette of final groups: %.3f" % silhouette_score(X, u.segment))
+
+    # sanity check: a generic detector (IsolationForest on the scaled columns)
+    # finds extreme customers, not wrong bills - compare overlap with my list
+    iso = IsolationForest(n_estimators=500, random_state=0).fit(X)
+    iso_top = u.index[np.argsort(iso.score_samples(X))[:40]]
+    print("overlap IsolationForest top-40 vs residual top-40:", len(set(iso_top) & set(flagged.index)))
