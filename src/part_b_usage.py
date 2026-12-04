@@ -40,3 +40,10 @@ if __name__ == "__main__":
     scaler, X = prepare(u)
     k = choose_k(X)
     print("chosen k =", k)
+
+    km = KMeans(k, n_init=20, random_state=0).fit(X)
+    u["segment"] = km.labels_
+    print(u.groupby("segment")[FEATS].median())
+    print(u.segment.value_counts().sort_index())
+    u[["customer_id", "segment"]].to_csv("segments.csv", index=False)
+    print("wrote segments.csv")
