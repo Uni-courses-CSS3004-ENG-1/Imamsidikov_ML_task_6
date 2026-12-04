@@ -37,3 +37,18 @@ git add . && git commit -m "Starter files"
 ```
 
 All data in this task is synthetic: it was generated for the exam and describes no real customer or company.
+
+## My solution (variant 0)
+
+| Part | Code | Output | Own CV estimate |
+|---|---|---|---|
+| A — churn | `src/part_a_churn.py` | `churn_scores.csv` | precision@10 % ≈ 0.53 |
+| B — types / suspicious records | `src/part_b_usage.py` | `segments.csv`, `unusual.csv` | 4 groups, silhouette 0.48 |
+| C — ticket topics | `src/part_c_messages.py` | `topics.csv` | macro-F1 ≈ 0.83 |
+
+Reproduce everything and check the file formats:
+
+```bash
+source .venv/bin/activate
+python run_all.py
+```
